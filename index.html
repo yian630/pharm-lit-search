@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>药文检 · 医药文献检索实操台</title>
+<meta name="description" content="面向医药文献检索课程的实时检索与实操训练平台：PubMed、Europe PMC、Crossref、OpenAlex 在线检索，中英文库直达，MeSH 主题词查询，检索式评分与检索报告生成。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+/* ===== 设计变量 ===== */
+:root{
+  --bg:#f5f7f4; --panel:#ffffff; --panel2:#fbfcfb;
+  --ink:#15302b; --ink2:#4c6560; --ink3:#7f938d; --line:#e1e8e2; --line2:#cdd8d1;
+  --brand:#0d5c4f; --brand2:#12796a; --brand3:#e8f2ee;
+  --accent:#b4530a; --accent2:#fdf1e3;
+  --danger:#a02c2c; --ok:#2f7d4f;
+  --r:14px; --r2:10px;
+  --sh:0 1px 2px rgba(16,48,43,.05), 0 10px 28px rgba(16,48,43,.06);
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 400px at 12% -10%, #e9f1ec 0%, transparent 70%),
+    radial-gradient(900px 300px at 90% 0%, #fdf3e7 0%, transparent 65%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--brand2);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit}
+h1,h2,h3,h4{margin:0;font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;letter-spacing:.01em}
+
+/* ===== 顶部导航 ===== */
+header.top{
+  position:sticky; top:0; z-index:50;
+  background:rgba(250,252,250,.88);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{max-width:1220px;margin:0 auto;padding:12px 22px 0;display:flex;flex-direction:column;gap:10px}
+.brand-row{display:flex;align-items:center;gap:12px}
+.logo{
+  width:38px;height:38px;border-radius:11px;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--brand),#178a76);
+  display:grid;place-items:center;color:#fff;font-family:"Noto Serif SC",serif;
+  font-weight:700;font-size:19px;box-shadow:0 4px 14px rgba(13,92,79,.28);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.3}
+.brand-text .t{font-family:"Noto Serif SC",serif;font-weight:700;font-size:19px;letter-spacing:.04em}
+.brand-text .s{font-size:11.5px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase}
+.brand-spacer{flex:1}
+.netdot{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);
+  background:var(--panel);border:1px solid var(--line);padding:5px 11px;border-radius:99px}
+.netdot i{width:7px;height:7px;border-radius:50%;background:#2f7d4f;display:inline-block}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;padding-bottom:0;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{
+  flex:0 0 auto; padding:10px 15px 12px; font-size:14px; color:var(--ink2);
+  border-bottom:2px solid transparent; white-space:nowrap; text-decoration:none; transition:.18s;
+}
+nav.tabs a:hover{color:var(--brand);text-decoration:none}
+nav.tabs a.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:500;background:linear-gradient(180deg,transparent,rgba(13,92,79,.04))}
+
+main{max-width:1220px;margin:0 auto;padding:26px 22px 90px}
+.view{display:none}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.page-head{margin-bottom:20px}
+.page-head h2{font-size:23px;margin-bottom:6px}
+.page-head p{margin:0;color:var(--ink2);font-size:13.5px;max-width:760px}
+
+/* ===== 通用组件 ===== */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:20px 22px}
+.sub{margin:6px 0 16px;font-size:12.5px;color:var(--ink3)}
+.label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:5px;font-weight:500}
+.field{
+  width:100%;border:1px solid var(--line2);border-radius:var(--r2);background:var(--panel);
+  padding:10px 12px;font-size:14px;font-family:inherit;color:var(--ink);outline:none;transition:.15s;
+}
+.field:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(18,121,106,.12)}
+textarea.field{resize:vertical;line-height:1.65}
+textarea.mono,input.mono{font-family:var(--mono);font-size:13px}
+select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink3) 50%),linear-gradient(135deg,var(--ink3) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 18px,calc(100% - 11px) 18px;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid var(--line2);background:var(--panel);color:var(--ink);
+  padding:9px 16px;border-radius:var(--r2);font-size:13.5px;cursor:pointer;transition:.16s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--brand2);color:var(--brand);background:var(--brand3)}
+.btn.primary{background:linear-gradient(160deg,var(--brand2),var(--brand));border-color:var(--brand);color:#fff;font-weight:500;box-shadow:0 4px 14px rgba(13,92,79,.22)}
+.btn.primary:hover{filter:brightness(1.06);color:#fff}
+.btn.accent{background:var(--accent2);border-color:#eccfa9;color:var(--accent)}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);
+  border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:99px;cursor:pointer;transition:.15s;user-select:none}
+.chk input{accent-color:var(--brand);margin:0}
+.chk.on{border-color:var(--brand2);background:var(--brand3);color:var(--brand)}
+.tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:99px;background:var(--brand3);color:var(--brand);border:1px solid #cfe4dc}
+.tag.warn{background:var(--accent2);color:var(--accent);border-color:#eccfa9}
+.tag.dim{background:#f0f2f0;color:var(--ink3);border-color:var(--line)}
+.tag.err{background:#fbeaea;color:var(--danger);border-color:#efcfcf}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.copyable{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:var(--r2);padding:12px 14px;white-space:pre-wrap;word-break:break-word;color:#23433c;line-height:1.65}
+.blank{padding:38px 20px;text-align:center;color:var(--ink3);font-size:13.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* ===== 检索工作台 ===== */
+.search-box{border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--sh);padding:18px 20px 16px}
+.search-box .tline{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.search-box .tline h3{font-size:14px;color:var(--ink2);font-weight:500}
+.search-box .tline .hint{font-size:11.5px;color:var(--ink3)}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:860px){.filters{grid-template-columns:1fr 1fr}}
+.srcrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.srcrow .lbl{font-size:12.5px;color:var(--ink3);margin-right:2px}
+
+.statbar{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ink2);
+  padding:12px 4px;border-bottom:1px dashed var(--line);margin-top:18px}
+.statbar b{color:var(--brand);font-size:17px;font-family:"Noto Serif SC",serif;margin-right:2px}
+.srcstat{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+.reslist{margin-top:6px}
+.res{
+  display:grid;grid-template-columns:26px 1fr;gap:12px;
+  padding:16px 4px 16px 0;border-bottom:1px solid var(--line);
+}
+.res:hover{background:linear-gradient(90deg,rgba(13,92,79,.03),transparent)}
+.res .ck{margin-top:3px}
+.res .ck input{accent-color:var(--brand);width:15px;height:15px}
+.res .ttl{font-size:15px;font-weight:500;line-height:1.55;color:var(--ink);margin-bottom:5px}
+.res .meta{font-size:12.5px;color:var(--ink3);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.res .meta .jrn{color:var(--ink2)}
+.res .ab{font-size:13px;color:var(--ink2);margin-top:9px;line-height:1.7;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.res .ab.open{-webkit-line-clamp:unset;display:block}
+.res .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.res .src{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid;letter-spacing:.02em}
+.s-pubmed{color:#21558b;border-color:#c7dbf0;background:#eff6fc}
+.s-epmc{color:#5a2d7a;border-color:#e0cdec;background:#f8f0fc}
+.s-crossref{color:#8a3b1d;border-color:#f0d3c4;background:#fdf2ec}
+.s-openalex{color:#2f5d2f;border-color:#cfe3cf;background:#f1f8f1}
+.s-ct{color:#7a5a10;border-color:#ecdfb9;background:#fdf8e8}
+
+.hist{margin-top:24px}
+.hist h3{font-size:14px;margin-bottom:10px;color:var(--ink2);font-weight:500}
+.hitem{display:flex;gap:10px;align-items:center;justify-content:space-between;
+  padding:9px 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);margin-bottom:8px;font-size:13px}
+.hitem .q{font-family:var(--mono);font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+
+/* ===== 检索式构建 ===== */
+.concept{border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2);padding:13px 14px;margin-bottom:11px}
+.concept .ch{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.concept .ch .nm{font-size:13px;font-weight:500;color:var(--brand)}
+.concept .ch .op{font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;background:#fff}
+.concept .ch .del{margin-left:auto}
+.outcard{border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);padding:14px 16px;margin-bottom:12px}
+.outcard .oh{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.outcard .oh strong{font-size:13.5px}
+.outcard .oh .badge{font-size:11px;color:var(--ink3)}
+.score{margin-top:14px;border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;background:var(--panel2)}
+.score .sc-top{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.score .sc-top .num{font-size:26px;font-family:"Noto Serif SC",serif;font-weight:700;color:var(--brand)}
+.score ul{margin:0;padding-left:0;list-style:none}
+.score li{font-size:12.5px;color:var(--ink2);padding:3px 0;display:flex;gap:8px}
+.score li .mk{width:15px;flex:0 0 auto;text-align:center}
+.score li.pass .mk{color:var(--ok)}
+.score li.fail .mk{color:var(--danger)}
+.score li.fail span{color:var(--danger)}
+
+/* ===== 中文库 ===== */
+.cncard{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px 18px;box-shadow:var(--sh)}
+.cncard .h{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.cncard .h strong{font-size:15px}
+.cncard .h .tag{margin-left:auto}
+.cncard p{margin:0 0 10px;font-size:12.5px;color:var(--ink2)}
+.cncard .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== 练习 ===== */
+.drill{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin-bottom:12px;overflow:hidden;box-shadow:var(--sh)}
+.drill .dh{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--panel2)}
+.drill .dh:hover{background:var(--brand3)}
+.drill .dh .no{width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:13px;flex:0 0 auto}
+.drill .dh strong{font-size:14px;font-weight:500;flex:1}
+.drill .dh .lv{font-size:11px;color:var(--ink3)}
+.drill .db{padding:0 18px 18px;display:none}
+.drill.open .db{display:block}
+.drill .task{font-size:13px;color:var(--ink2);background:var(--accent2);border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 var(--r2) var(--r2) 0;margin:4px 0 12px}
+
+/* ===== 报告 ===== */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:860px){.form-grid{grid-template-columns:1fr}}
+.report-pre{font-family:var(--mono);font-size:12.5px;line-height:1.75;background:#fff;border:1px solid var(--line);
+  border-radius:var(--r2);padding:18px 20px;white-space:pre-wrap;word-break:break-word;color:#1e3a34;max-height:640px;overflow:auto}
+
+/* ===== 导航 ===== */
+.dbgroup{margin-bottom:22px}
+.dbgroup h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.dbgroup h3::before{content:"";width:4px;height:14px;background:var(--brand);border-radius:2px}
+.dbtable{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:860px){.dbtable{grid-template-columns:1fr}}
+.dbrow{display:flex;align-items:flex-start;gap:12px;padding:12px 15px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);transition:.15s}
+.dbrow:hover{border-color:var(--brand2);box-shadow:0 6px 18px rgba(13,92,79,.08)}
+.dbrow .info{flex:1;min-width:0}
+.dbrow .info strong{display:block;font-size:13.5px;margin-bottom:2px}
+.dbrow .info span{font-size:12px;color:var(--ink3)}
+
+/* ===== 提示 ===== */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);
+  background:#14322c;color:#fff;font-size:13px;padding:10px 18px;border-radius:99px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:999
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.mask{position:fixed;inset:0;background:rgba(10,25,22,.35);display:none;place-items:center;z-index:900}
+.mask.on{display:grid}
+.loader{background:#fff;border-radius:14px;padding:20px 26px;font-size:13.5px;color:var(--ink2);box-shadow:var(--sh);display:flex;align-items:center;gap:12px}
+.spin{width:16px;height:16px;border:2px solid var(--line2);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{max-width:1220px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:var(--ink3);line-height:1.8}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand-row">
+      <div class="logo">药</div>
+      <div class="brand-text">
+        <b class="t">药文检</b>
+        <span class="s">Pharmacy Literature Search Lab</span>
+      </div>
+      <div class="brand-spacer"></div>
+      <div class="netdot"><i></i><span id="netStatus">接口就绪</span></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <a href="#search" data-view="search" class="on">检索工作台</a>
+      <a href="#builder" data-view="builder">检索式构建</a>
+      <a href="#cn" data-view="cn">中文库直达</a>
+      <a href="#mesh" data-view="mesh">主题词 MeSH</a>
+      <a href="#drill" data-view="drill">实操练习</a>
+      <a href="#report" data-view="report">检索报告</a>
+      <a href="#nav" data-view="nav">数据库导航</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= 视图：检索工作台 ================= -->
+<section class="view on" id="v-search">
+  <div class="page-head">
+    <h2>检索工作台</h2>
+    <p>直接在浏览器里检索 PubMed、Europe PMC、Crossref、OpenAlex 与 ClinicalTrials.gov，结果去重后统一导出。支持 PubMed 原生检索式语法（<span class="tag dim">[tiab]</span> <span class="tag dim">[mh]</span> <span class="tag dim">[pt]</span> <span class="tag dim">[dp]</span>）。</p>
+  </div>
+
+  <div class="search-box">
+    <div class="tline">
+      <h3>检索式</h3>
+      <span class="hint">可用 AND / OR / NOT、双引号短语、截词 *、字段限定</span>
+    </div>
+    <textarea class="field mono" id="qInput" rows="3" placeholder="例：(&quot;metformin&quot;[Mesh] OR metformin[tiab]) AND (&quot;Diabetes Mellitus, Type 2&quot;[Mesh] OR &quot;type 2 diabetes&quot;[tiab])"></textarea>
+
+    <div class="filters">
+      <div>
+        <label class="label" for="fromYear">起始年</label>
+        <input class="field" id="fromYear" type="number" min="1800" max="2100" placeholder="如 2020">
+      </div>
+      <div>
+        <label class="label" for="toYear">截止年</label>
+        <input class="field" id="toYear" type="number" min="1800" max="2100" placeholder="留空＝至今">
+      </div>
+      <div>
+        <label class="label" for="docType">文献类型</label>
+        <select class="field" id="docType">
+          <option value="">不限</option>
+          <option value="rct">随机对照试验</option>
+          <option value="review">综述</option>
+          <option value="meta">Meta 分析</option>
+          <option value="sys">系统评价</option>
+          <option value="guide">指南 / 共识</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="langSel">语种</label>
+        <select class="field" id="langSel">
+          <option value="">不限</option>
+          <option value="eng">英文</option>
+          <option value="chi">中文</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="srcrow">
+      <span class="lbl">数据源</span>
+      <label class="chk on"><input type="checkbox" data-src="pubmed" checked><span>PubMed</span></label>
+      <label class="chk on"><input type="checkbox" data-src="epmc" checked><span>Europe PMC</span></label>
+      <label class="chk on"><input type="checkbox" data-src="crossref" checked><span>Crossref</span></label>
+      <label class="chk on"><input type="checkbox" data-src="openalex" checked><span>OpenAlex</span></label>
+      <label class="chk"><input type="checkbox" data-src="ct"><span>临床试验登记</span></label>
+      <span style="width:10px"></span>
+      <select class="field" id="limitSel" style="width:auto;min-width:118px">
+        <option value="10">每源 10 条</option>
+        <option value="20" selected>每源 20 条</option>
+        <option value="30">每源 30 条</option>
+      </select>
+      <div style="flex:1"></div>
+      <button class="btn primary" id="btnSearch">开始检索</button>
+      <button class="btn" id="btnDemo">填入示例</button>
+    </div>
+  </div>
+
+  <div id="searchOut" class="card" style="margin-top:16px;display:none">
+    <div class="pad" id="searchOutBody"></div>
+  </div>
+
+  <div class="hist" id="histBox"></div>
+</section>
+
+<!-- ================= 视图：检索式构建 ================= -->
+<section class="view" id="v-builder">
+  <div class="page-head">
+    <h2>检索式构建器</h2>
+    <p>按 PICO 拆概念，组内同义词用 OR、组间用 AND，自动生成 PubMed、Europe PMC、CNKI、万方、维普五套检索式，并给出质量自检。</p>
+  </div>
+
+  <div class="card pad">
+    <div class="grid2">
+      <div>
+        <label class="label" for="qTitle">检索题目</label>
+        <input class="field" id="qTitle" placeholder="例：二甲双胍治疗 2 型糖尿病的疗效与安全性">
+      </div>
+      <div>
+        <label class="label" for="qYears">年限</label>
+        <div class="row" style="gap:8px">
+          <input class="field" id="qYearFrom" type="number" placeholder="起始年" style="flex:1">
+          <span style="color:var(--ink3)">—</span>
+          <input class="field" id="qYearTo" type="number" placeholder="截止年" style="flex:1">
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <label class="chk on"><input type="checkbox" id="optMesh" checked><span>为英文词自动追加 [mh] 主题词</span></label>
+      <label class="chk on"><input type="checkbox" id="optTiab" checked><span>自由词限定 [tiab]</span></label>
+      <label class="chk on"><input type="checkbox" id="optFrq" checked><span>加文献类型限定（RCT / 系统评价）</span></label>
+      <label class="chk on"><input type="checkbox" id="optDp" checked><span>加年代限定 [dp]</span></label>
+    </div>
+
+    <hr>
+
+    <div id="concepts"></div>
+    <button class="btn sm" id="btnAddConcept">+ 增加概念组</button>
+  </div>
+
+  <div class="card pad" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="font-size:15px">生成的检索式</h3>
+      <div class="row">
+        <button class="btn sm" id="btnGenAgain">重新生成</button>
+        <button class="btn sm accent" id="btnSendToSearch">送去检索台</button>
+      </div>
+    </div>
+    <div id="buildOut">
+      <div class="blank">填写概念组后点「重新生成」</div>
+    </div>
+  </div>
+
+  <div class="card pad" style="margin-top:16px" id="scoreBox" hidden>
+    <h3 style="font-size:15px;margin-bottom:10px">检索式自检</h3>
+    <div class="score" style="margin-top:0" id="scoreInner"></div>
+  </div>
+</section>
+
+<!-- ================= 视图：中文库直达 ================= -->
+<section class="view" id="v-cn">
+  <div class="page-head">
+    <h2>中文库直达</h2>
+    <p>中文库没有开放接口，建站无法在站内实时检索，所以这里做的是「关键词 → 检索式 → 一键跳转」。知网、万方、维普、SinoMed 全文需校园网或机构订阅。</p>
+  </div>
+
+  <div class="card pad" style="margin-bottom:18px">
+    <label class="label" for="cnKw">中文关键词或检索式（用空格分隔多个概念）</label>
+    <div class="row">
+      <input class="field" id="cnKw" placeholder="例：二甲双胍 2型糖尿病 疗效" style="flex:1;min-width:240px">
+      <button class="btn primary" id="btnCnGen">生成跳转</button>
+    </div>
+    <div class="sub" style="margin-bottom:0">多概念会自动套用 AND；同一概念的同义词请用 <b>+</b> 连接，如 <b>二甲双胍+格华止</b>。</div>
+  </div>
+
+  <div id="cnOut"></div>
+</section>
+
+<!-- ================= 视图：主题词 MeSH ================= -->
+<section class="view" id="v-mesh">
+  <div class="page-head">
+    <h2>主题词 MeSH</h2>
+    <p>查英文概念对应的 MeSH 主题词，直接拿到 <span class="tag dim">[mh]</span> 检索片段与树状号。数据库：NLM MeSH 官方词表。</p>
+  </div>
+
+  <div class="card pad">
+    <label class="label" for="meshKw">英文概念</label>
+    <div class="row">
+      <input class="field" id="meshKw" placeholder="aspirin / metformin / immune checkpoint inhibitor" style="flex:1;min-width:240px">
+      <button class="btn primary" id="btnMesh">查询主题词</button>
+    </div>
+    <div class="sub" style="margin-bottom:0">结果取自 NLM MeSH 官方词表接口（id.nlm.nih.gov），可能返回上位词与相关词，需人工判断最贴切的那个。</div>
+  </div>
+
+  <div id="meshOut" style="margin-top:16px"></div>
+</section>
+
+<!-- ================= 视图：实操练习 ================= -->
+<section class="view" id="v-drill">
+  <div class="page-head">
+    <h2>实操练习</h2>
+    <p>九道按通用课程标准设计的医药检索题。先自己写检索式，系统按「概念拆分、同义词扩展、字段限定、限定条件」四个维度自动评分，再对照参考答案与常见错误。</p>
+  </div>
+
+  <div class="row" style="margin-bottom:14px">
+    <span class="tag" id="drillStat">共 9 题</span>
+    <div style="flex:1"></div>
+    <button class="btn sm" id="btnResetDrill">清空全部作答</button>
+  </div>
+
+  <div id="drillList"></div>
+</section>
+
+<!-- ================= 视图：检索报告 ================= -->
+<section class="view" id="v-report">
+  <div class="page-head">
+    <h2>检索报告</h2>
+    <p>填完表单一键生成符合课程要求的结构化检索报告（Markdown），含检索式、命中量、筛选流程与参考文献。可复制进 Word 或下载 .md。</p>
+  </div>
+
+  <div class="card pad">
+    <div class="form-grid">
+      <div>
+        <label class="label" for="rpName">姓名</label>
+        <input class="field" id="rpName" placeholder="填写姓名">
+      </div>
+      <div>
+        <label class="label" for="rpNo">学号 / 班级</label>
+        <input class="field" id="rpNo" placeholder="填写学号或班级">
+      </div>
+      <div>
+        <label class="label" for="rpCourse">课程名称</label>
+        <input class="field" id="rpCourse" value="医药文献检索与利用">
+      </div>
+      <div>
+        <label class="label" for="rpDate">检索执行日期</label>
+        <input class="field" id="rpDate" type="date">
+      </div>
+    </div>
+
+    <div style="height:14px"></div>
+    <label class="label" for="rpTopic">检索题目</label>
+    <input class="field" id="rpTopic" placeholder="例：二甲双胍治疗 2 型糖尿病的疗效与安全性">
+
+    <div style="height:14px"></div>
+    <label class="label" for="rpPurpose">检索目的 / 背景</label>
+    <textarea class="field" id="rpPurpose" rows="2" placeholder="例：为课程作业检索二甲双胍单药与联合用药在 T2DM 中的疗效与安全性的最新证据"></textarea>
+
+    <div style="height:14px"></div>
+    <label class="label">PICO 拆解</label>
+    <div class="form-grid">
+      <input class="field" id="rpP" placeholder="P：人群 / 疾病，如 2 型糖尿病成人">
+      <input class="field" id="rpI" placeholder="I：干预，如 二甲双胍">
+      <input class="field" id="rpC" placeholder="C：对照，如 安慰剂 / 磺脲类">
+      <input class="field" id="rpO" placeholder="O：结局，如 HbA1c、低血糖发生率">
+    </div>
+
+    <div style="height:14px"></div>
+    <div class="form-grid">
+      <div>
+        <label class="label" for="rpDb">检索数据库</label>
+        <input class="field" id="rpDb" placeholder="如 PubMed、Europe PMC、CNKI、万方、SinoMed">
+      </div>
+      <div>
+        <label class="label" for="rpYears">检索年限</label>
+        <input class="field" id="rpYears" placeholder="如 2020—2026">
+      </div>
+    </div>
+
+    <div style="height:14px"></div>
+    <label class="label" for="rpQuery">检索式（每行一个库）</label>
+    <textarea class="field mono" id="rpQuery" rows="4" placeholder="PubMed：(&quot;metformin&quot;[Mesh] OR metformin[tiab]) AND ...&#10;CNKI：SU=('二甲双胍'+'格华止') AND SU='2型糖尿病'"></textarea>
+
+    <div style="height:14px"></div>
+    <label class="label">筛选流程（PRISMA 常用口径）</label>
+    <div class="filters">
+      <div>
+        <label class="label" for="rpTotal">初检命中</label>
+        <input class="field" id="rpTotal" type="number" placeholder="n">
+      </div>
+      <div>
+        <label class="label" for="rpDedup">去重后</label>
+        <input class="field" id="rpDedup" type="number" placeholder="n">
+      </div>
+      <div>
+        <label class="label" for="rpScreen">题录初筛后</label>
+        <input class="field" id="rpScreen" type="number" placeholder="n">
+      </div>
+      <div>
+        <label class="label" for="rpInclude">最终纳入</label>
+        <input class="field" id="rpInclude" type="number" placeholder="n">
+      </div>
+    </div>
+
+    <div style="height:14px"></div>
+    <div class="form-grid">
+      <div>
+        <label class="label" for="rpIncl">纳入标准</label>
+        <textarea class="field" id="rpIncl" rows="3" placeholder="每行一条，如：研究对象为成人 T2DM 患者"></textarea>
+      </div>
+      <div>
+        <label class="label" for="rpExcl">排除标准</label>
+        <textarea class="field" id="rpExcl" rows="3" placeholder="每行一条，如：动物实验、非随机设计、无法获取全文"></textarea>
+      </div>
+    </div>
+
+    <hr>
+    <div class="row">
+      <button class="btn primary" id="btnReport">生成报告</button>
+      <button class="btn accent" id="btnRepAuto">用上次检索自动填充</button>
+      <button class="btn" id="btnRepCopy">复制全文</button>
+      <button class="btn" id="btnRepDl">下载 .md</button>
+    </div>
+  </div>
+
+  <div class="card pad" style="margin-top:16px">
+    <h3 style="font-size:15px;margin-bottom:12px">报告预览</h3>
+    <div class="report-pre" id="reportOut"><span style="color:#7f938d">填好表单后点「生成报告」，这里会出现完整 Markdown 文本。</span></div>
+  </div>
+</section>
+
+<!-- ================= 视图：数据库导航 ================= -->
+<section class="view" id="v-nav">
+  <div class="page-head">
+    <h2>数据库导航</h2>
+    <p>按用途分组的中英文医药信息源，标注了是否可直接站内检索、是否需要机构订阅。</p>
+  </div>
+
+  <div class="dbgroup">
+    <h3>英文文献库</h3>
+    <div class="dbtable">
+      <div class="dbrow"><div class="info"><strong>PubMed</strong><span>MEDLINE 全文题录，站内可实时检索，免费</span></div><a class="btn sm" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>Europe PMC</strong><span>含摘要与开放全文，站内可实时检索，免费</span></div><a class="btn sm" href="https://europepmc.org/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>Embase</strong><span>药物与药理学强项，Emtree 主题词，需机构订阅</span></div><a class="btn sm" href="https://www.embase.com/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>Web of Science</strong><span>引文追溯与影响因子，需机构订阅</span></div><a class="btn sm" href="https://www.webofscience.com/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>Scopus</strong><span>覆盖广、可做引文分析，需机构订阅</span></div><a class="btn sm" href="https://www.scopus.com/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>Cochrane Library</strong><span>系统评价与 Meta 分析金标准，需订阅</span></div><a class="btn sm" href="https://www.cochranelibrary.com/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>ScienceDirect</strong><span>Elsevier 全文库，需机构订阅</span></div><a class="btn sm" href="https://www.sciencedirect.com/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>ClinicalTrials.gov</strong><span>全球临床试验注册，站内可实时检索，免费</span></div><a class="btn sm" href="https://clinicaltrials.gov/" target="_blank" rel="noopener">打开</a></div>
+    </div>
+  </div>
+
+  <div class="dbgroup">
+    <h3>中文文献库</h3>
+    <div class="dbtable">
+      <div class="dbrow"><div class="info"><strong>中国知网 CNKI</strong><span>中文期刊全文主力库，需校园网 / 机构订阅</span></div><a class="btn sm" href="https://kns.cnki.net/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>万方数据</strong><span>期刊、学位论文、会议论文，需订阅</span></div><a class="btn sm" href="https://www.wanfangdata.com.cn/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>维普期刊</strong><span>中文期刊全文，需订阅</span></div><a class="btn sm" href="https://qikan.cqvip.com/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>SinoMed 生物医学文献</strong><span>中国生物医学文献服务系统，题录免费查</span></div><a class="btn sm" href="https://www.sinomed.ac.cn/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>中华医学期刊全文数据库</strong><span>中华医学会系列期刊，需订阅</span></div><a class="btn sm" href="https://www.yiigle.com/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>中国临床试验注册中心 ChiCTR</strong><span>国内临床试验注册信息，免费</span></div><a class="btn sm" href="https://www.chictr.org.cn/" target="_blank" rel="noopener">打开</a></div>
+    </div>
+  </div>
+
+  <div class="dbgroup">
+    <h3>药品与监管数据</h3>
+    <div class="dbtable">
+      <div class="dbrow"><div class="info"><strong>国家药监局数据查询</strong><span>药品、医疗器械注册与备案信息，免费</span></div><a class="btn sm" href="https://www.nmpa.gov.cn/datasearch/home-index.html" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>药智数据</strong><span>药品注册、临床、药材等数据库，部分免费</span></div><a class="btn sm" href="https://db.yaozh.com/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>美国 FDA 药品数据库</strong><span>Drugs@FDA、Orange Book 仿制药等效性，免费</span></div><a class="btn sm" href="https://www.accessdata.fda.gov/scripts/cder/daf/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>EMA 欧洲药品管理局</strong><span>EPAR 评估报告，含完整审评数据，免费</span></div><a class="btn sm" href="https://www.ema.europa.eu/en/medicines" target="_blank" rel="noopener">打开</a></div>
+    </div>
+  </div>
+
+  <div class="dbgroup">
+    <h3>辅助检索</h3>
+    <div class="dbtable">
+      <div class="dbrow"><div class="info"><strong>MeSH Browser</strong><span>NLM 主题词浏览器，查树状号与下位词</span></div><a class="btn sm" href="https://meshb.nlm.nih.gov/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>Google Scholar</strong><span>跨库补充检索与引文追踪</span></div><a class="btn sm" href="https://scholar.google.com/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>国家科技图书文献中心 NSTL</strong><span>外文文献代查代借</span></div><a class="btn sm" href="https://www.nstl.gov.cn/" target="_blank" rel="noopener">打开</a></div>
+      <div class="dbrow"><div class="info"><strong>OpenAlex</strong><span>开放学术图谱，站内可实时检索，免费</span></div><a class="btn sm" href="https://openalex.org/" target="_blank" rel="noopener">打开</a></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="foot">
+  <b>药文检</b> · 医药文献检索实操台。站内实时检索依赖 PubMed E-utilities、Europe PMC、Crossref、OpenAlex、ClinicalTrials.gov 与 NLM MeSH 的公开接口，无需密钥；接口有频率限制，请勿高频批量抓取。中文库全文受订阅与校园网限制，本站只做检索式生成与跳转。
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="mask" id="mask"><div class="loader"><div class="spin"></div><span id="maskText">正在检索…</span></div></div>
+
+<script>
+/* =====================================================================
+   工具函数
+   ===================================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const stripTags = (s) => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const enc = encodeURIComponent;
+
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
+}
+function showMask(txt){ $('#maskText').textContent = txt || '正在检索…'; $('#mask').classList.add('on'); }
+function hideMask(){ $('#mask').classList.remove('on'); }
+
+async function copyText(s){
+  try{
+    await navigator.clipboard.writeText(s);
+    toast('已复制到剪贴板');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('已复制到剪贴板'); }catch(_){ toast('复制失败，请手动选择'); }
+    ta.remove();
+  }
+}
+function download(name, text, mime){
+  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function jget(url, ms = 22000){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try{
+    const res = await fetch(url, { signal: ctl.signal, headers: { 'Accept': 'application/json' } });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+
+/* 视图切换 */
+function goView(name){
+  $$('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.view === name));
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+  if(location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('#tabs').addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-view]');
+  if(!a) return;
+  e.preventDefault();
+  goView(a.dataset.view);
+});
+</script>
+<script>
+/* =====================================================================
+   检索：通用
+   ===================================================================== */
+const state = {
+  results: [],
+  sel: new Set(),
+  lastQuery: '',
+  lastSources: [],
+  lastCounts: {},
+  lastWhen: '',
+  history: []
+};
+try{ state.history = JSON.parse(localStorage.getItem('plt_history') || '[]'); }catch(e){ state.history = []; }
+
+const SRC_META = {
+  pubmed:   { name:'PubMed',        cls:'s-pubmed' },
+  epmc:     { name:'Europe PMC',    cls:'s-epmc' },
+  crossref: { name:'Crossref',      cls:'s-crossref' },
+  openalex: { name:'OpenAlex',      cls:'s-openalex' },
+  ct:       { name:'ClinicalTrials', cls:'s-ct' }
+};
+const DOC_MAP = {
+  rct:   'randomized controlled trial[pt]',
+  review:'review[pt]',
+  meta:  'meta-analysis[pt]',
+  sys:   'systematic review[pt]',
+  guide: 'guideline[pt]'
+};
+const DOC_MAP_EPMC = {
+  rct:'PUB_TYPE:"Randomized Controlled Trial"',
+  review:'PUB_TYPE:"Review"',
+  meta:'PUB_TYPE:"Meta-Analysis"',
+  sys:'PUB_TYPE:"Systematic Review"',
+  guide:'PUB_TYPE:"Guideline"'
+};
+
+function yearOf(s){ const m = String(s || '').match(/(1[5-9]\d{2}|20\d{2}|21\d{2})/); return m ? m[1] : ''; }
+function normTitle(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, ''); }
+function currentFilters(){
+  return {
+    from: $('#fromYear').value.trim(),
+    to:   $('#toYear').value.trim(),
+    dt:   $('#docType').value,
+    lg:   $('#langSel').value
+  };
+}
+
+function buildPubMedTerm(q){
+  const f = currentFilters();
+  let term = '(' + q + ')';
+  if(f.from || f.to) term += ' AND (("' + (f.from || 1800) + '"[dp] : "' + (f.to || 3000) + '"[dp]))';
+  if(f.dt) term += ' AND ' + DOC_MAP[f.dt];
+  if(f.lg === 'eng') term += ' AND english[la]';
+  if(f.lg === 'chi') term += ' AND chinese[la]';
+  return term;
+}
+function buildEpmcTerm(q){
+  const f = currentFilters();
+  const parts = [];
+  if(f.from || f.to) parts.push('(PUB_YEAR:[' + (f.from || 1900) + ' TO ' + (f.to || 2035) + '])');
+  if(f.dt) parts.push(DOC_MAP_EPMC[f.dt]);
+  if(f.lg === 'eng') parts.push('LANG:"eng"');
+  if(f.lg === 'chi') parts.push('LANG:"chi"');
+  return parts.length ? q + ' AND ' + parts.join(' AND ') : q;
+}
+
+/* =====================================================================
+   检索：各数据源适配
+   ===================================================================== */
+async function runPubMed(q, n){
+  const term = buildPubMedTerm(q);
+  const es = await jget('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=' + n + '&sort=relevance&term=' + enc(term));
+  const sr = es.esearchresult || {};
+  const ids = sr.idlist || [];
+  const total = parseInt(sr.count || '0', 10) || 0;
+  if(!ids.length) return { items: [], total: 0, term };
+  await sleep(150);
+  const sm = await jget('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=' + ids.join(','));
+  const items = ids.map(id => {
+    const d = (sm.result || {})[id];
+    if(!d) return null;
+    const doiObj = (d.articleids || []).find(a => a.idtype === 'doi');
+    return {
+      id: 'pmid:' + id, source: 'pubmed', pmid: id,
+      title: stripTags(d.title), authors: (d.authors || []).map(a => a.name).filter(Boolean),
+      journal: d.fulljournalname || d.source || '', year: yearOf(d.pubdate),
+      doi: doiObj ? doiObj.value : '', abstract: '', cited: null,
+      type: (d.pubtype || []).join(' / '),
+      volume: d.volume || '', issue: d.issue || '', pages: d.pages || '',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/' + id + '/'
+    };
+  }).filter(Boolean);
+  return { items, total, term };
+}
+
+async function runEpmc(q, n){
+  const term = buildEpmcTerm(q);
+  const d = await jget('https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=' + n + '&query=' + enc(term));
+  const rl = (d.resultList && d.resultList.result) || [];
+  const items = rl.map(r => ({
+    id: 'epmc:' + (r.source || 'MED') + ':' + (r.id || r.pmid || ''),
+    source: 'epmc', pmid: r.pmid || '', doi: r.doi || '',
+    title: stripTags(r.title), authors: (r.authorString || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 8),
+    journal: (r.journalInfo && r.journalInfo.journal && r.journalInfo.journal.title) || r.journalTitle || '',
+    year: r.pubYear || '',
+    abstract: stripTags(r.abstractText || ''),
+    cited: r.citedByCount || 0,
+    type: ((r.pubTypeList && r.pubTypeList.pubType) || []).join(' / '),
+    oa: !!r.isOpenAccess,
+    url: 'https://europepmc.org/article/' + (r.source || 'MED') + '/' + (r.id || r.pmid || '')
+  }));
+  return { items, total: d.hitCount || 0, term };
+}
+
+async function runCrossref(q, n){
+  const f = currentFilters();
+  let u = 'https://api.crossref.org/works?rows=' + n +
+          '&select=DOI,title,author,container-title,issued,type,abstract,is-referenced-by-count,volume,page,issue' +
+          '&query.bibliographic=' + enc(q);
+  const fl = [];
+  if(f.from) fl.push('from-pub-date:' + f.from + '-01-01');
+  if(f.to) fl.push('until-pub-date:' + f.to + '-12-31');
+  if(fl.length) u += '&filter=' + fl.join(',');
+  const d = await jget(u);
+  const msg = d.message || {};
+  const items = (msg.items || []).map(it => ({
+    id: 'cr:' + (it.DOI || ''),
+    source: 'crossref', doi: it.DOI || '', pmid: '',
+    title: stripTags((it.title || [''])[0]),
+    authors: (it.author || []).map(a => [a.family, a.given].filter(Boolean).join(' ')).filter(Boolean),
+    journal: stripTags((it['container-title'] || [''])[0]),
+    year: yearOf(((it.issued || {})['date-parts'] || [['']])[0][0]),
+    abstract: stripTags(it.abstract || ''), cited: it['is-referenced-by-count'] || 0,
+    type: it.type || '', volume: it.volume || '', issue: it.issue || '', pages: it.page || '',
+    url: it.DOI ? 'https://doi.org/' + it.DOI : 'https://search.crossref.org/?q=' + enc(q)
+  }));
+  return { items, total: msg['total-results'] || 0, term: q };
+}
+
+function rebuildAbstract(inv){
+  if(!inv) return '';
+  const arr = [];
+  Object.keys(inv).forEach(w => (inv[w] || []).forEach(i => { arr[i] = w; }));
+  return arr.filter(Boolean).join(' ');
+}
+async function runOpenAlex(q, n){
+  const f = currentFilters();
+  let u = 'https://api.openalex.org/works?search=' + enc(q) + '&per-page=' + n;
+  const fl = [];
+  if(f.from) fl.push('from_publication_date:' + f.from + '-01-01');
+  if(f.to) fl.push('to_publication_date:' + f.to + '-12-31');
+  if(fl.length) u += '&filter=' + fl.join(',');
+  const d = await jget(u);
+  const items = (d.results || []).map(w => ({
+    id: 'oa:' + (w.id || ''),
+    source: 'openalex', doi: (w.doi || '').replace(/^https?:\/\/doi\.org\//, ''), pmid: '',
+    title: stripTags(w.title || w.display_name || ''),
+    authors: (w.authorships || []).map(a => a.author && a.author.display_name).filter(Boolean).slice(0, 8),
+    journal: (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || '',
+    year: w.publication_year || '',
+    abstract: rebuildAbstract(w.abstract_inverted_index),
+    cited: w.cited_by_count || 0,
+    type: w.type || '',
+    oa: !!(w.open_access && w.open_access.is_oa),
+    url: w.doi ? 'https://doi.org/' + String(w.doi).replace(/^https?:\/\/doi\.org\//, '') : (w.id || '')
+  }));
+  return { items, total: (d.meta && d.meta.count) || 0, term: q };
+}
+
+async function runCt(q, n){
+  const u = 'https://clinicaltrials.gov/api/v2/studies?query.term=' + enc(q) + '&pageSize=' + Math.min(n, 10);
+  const d = await jget(u);
+  const items = (d.studies || []).map(s => {
+    const p = s.protocolSection || {};
+    const idm = p.identificationModule || {};
+    const stm = p.statusModule || {};
+    const dsg = p.designModule || {};
+    const cnd = p.conditionsModule || {};
+    const spn = p.sponsorCollaboratorsModule || {};
+    const cs = p.contactsLocationsModule || {};
+    return {
+      id: 'nct:' + (idm.nctId || ''),
+      source: 'ct', doi: '', pmid: '',
+      title: stripTags(idm.briefTitle || idm.officialTitle || ''),
+      authors: [(spn.leadSponsor && spn.leadSponsor.name) || '未标注发起方'],
+      journal: 'ClinicalTrials.gov 注册试验',
+      year: yearOf((stm.startDateStruct && stm.startDateStruct.date) || ''),
+      abstract: [
+        (cnd.conditions || []).length ? '疾病：' + (cnd.conditions || []).join('、') : '',
+        (dsg.phases || []).length ? '期别：' + (dsg.phases || []).join('、') : '',
+        stm.overallStatus ? '状态：' + stm.overallStatus : '',
+        (dsg.enrollmentInfo && dsg.enrollmentInfo.count) ? '计划入组：' + dsg.enrollmentInfo.count : '',
+        (cs.locations || []).length ? '试验点：' + (cs.locations || []).slice(0, 3).map(l => l.country || '').filter(Boolean).join('、') : ''
+      ].filter(Boolean).join('　'),
+      cited: null, type: (dsg.phases || []).join(' / '),
+      url: 'https://clinicaltrials.gov/study/' + (idm.nctId || '')
+    };
+  });
+  return { items, total: (d.totalCount || items.length), term: q };
+}
+
+const RUNNERS = { pubmed: runPubMed, epmc: runEpmc, crossref: runCrossref, openalex: runOpenAlex, ct: runCt };
+
+/* =====================================================================
+   检索：去重与主流程
+   ===================================================================== */
+function dedupe(items){
+  const seen = new Map();
+  const out = [];
+  items.forEach(it => {
+    const k = it.doi ? 'doi:' + it.doi.toLowerCase() : 'ti:' + normTitle(it.title);
+    if(!k || k === 'ti:'){ out.push(it); return; }
+    if(seen.has(k)){
+      const prev = seen.get(k);
+      if(!prev.abstract && it.abstract) prev.abstract = it.abstract;
+      if(!prev.doi && it.doi) prev.doi = it.doi;
+      if(!prev.pmid && it.pmid) prev.pmid = it.pmid;
+      prev.merged = (prev.merged || 1) + 1;
+    } else {
+      seen.set(k, it);
+      out.push(it);
+    }
+  });
+  return out;
+}
+
+async function doSearch(){
+  const q = $('#qInput').value.trim();
+  if(!q){ toast('请先填写检索式'); return; }
+  const selected = $$('.chk input[data-src]').filter(i => i.checked).map(i => i.dataset.src);
+  if(!selected.length){ toast('至少选择一个数据源'); return; }
+  const n = parseInt($('#limitSel').value, 10) || 20;
+  const t0 = performance.now();
+
+  showMask('正在检索 ' + selected.length + ' 个数据源…');
+  $('#btnSearch').disabled = true;
+
+  const jobs = selected.map(src => RUNNERS[src](q, n)
+    .then(r => ({ src, ok: true, ...r }))
+    .catch(e => ({ src, ok: false, error: e.message || '请求失败', items: [], total: 0 })));
+
+  const settled = await Promise.all(jobs);
+  hideMask();
+  $('#btnSearch').disabled = false;
+
+  const raw = [];
+  settled.forEach(r => { if(r.ok) raw.push(...r.items); });
+  const items = dedupe(raw);
+  items.forEach(it => { it.sel = false; });
+
+  state.results = items;
+  state.sel = new Set();
+  state.lastQuery = q;
+  state.lastSources = selected.map(s => SRC_META[s].name);
+  state.lastCounts = {};
+  settled.forEach(r => { state.lastCounts[r.src] = r.ok ? (r.total || r.items.length) : '失败'; });
+  state.lastTerms = settled.filter(r => r.ok && r.term).map(r => ({ src: r.src, term: r.term }));
+  state.lastWhen = new Date().toLocaleString('zh-CN', { hour12: false });
+
+  renderSearchResult(settled, q, Math.round(performance.now() - t0));
+  saveHistory(q, settled);
+}
+
+function saveHistory(q, settled){
+  const counts = {};
+  settled.forEach(r => { counts[r.src] = r.ok ? (r.items.length) : 0; });
+  state.history.unshift({ q, when: new Date().toLocaleString('zh-CN', { hour12: false }), counts, n: state.results.length });
+  state.history = state.history.slice(0, 12);
+  try{ localStorage.setItem('plt_history', JSON.stringify(state.history)); }catch(e){}
+  renderHistory();
+}
+
+function renderHistory(){
+  const box = $('#histBox');
+  if(!state.history.length){ box.innerHTML = ''; return; }
+  box.innerHTML = '<h3>最近检索</h3>' + state.history.map((h, i) =>
+    '<div class="hitem"><span class="tag dim">' + esc(h.when) + '</span>' +
+    '<span class="q" title="' + esc(h.q) + '">' + esc(h.q) + '</span>' +
+    '<span class="tag">' + (h.n || 0) + ' 条</span>' +
+    '<button class="btn sm" data-hist="' + i + '">复用</button></div>'
+  ).join('');
+}
+
+function renderSearchResult(settled, q, ms){
+  const box = $('#searchOut');
+  box.style.display = 'block';
+  const total = state.results.length;
+
+  const stat = '<div class="statbar">' +
+    '<span><b>' + total + '</b><span>条去重结果</span></span>' +
+    '<span class="tag dim">耗时 ' + ms + ' ms</span>' +
+    '<span class="tag dim">' + esc(q.length > 60 ? q.slice(0, 60) + '…' : q) + '</span>' +
+    '<div style="flex:1"></div>' +
+    '<select class="field" id="sortSel" style="width:auto;min-width:110px;padding:6px 10px">' +
+      '<option value="rel">相关度</option><option value="year">年份新到旧</option><option value="cited">被引最多</option>' +
+    '</select>' +
+    '<button class="btn sm" id="btnSelAll">全选</button>' +
+    '<select class="field" id="expSel" style="width:auto;min-width:120px;padding:6px 10px">' +
+      '<option value="ris">导出 RIS</option><option value="bib">导出 BibTeX</option>' +
+      '<option value="csv">导出 CSV</option><option value="gbt">GB/T 7714 题录</option>' +
+      '<option value="vanc">Vancouver 题录</option><option value="apa">APA 题录</option>' +
+    '</select>' +
+    '<button class="btn sm accent" id="btnExp">导出勾选</button>' +
+    '</div>';
+
+  const srcs = '<div class="srcstat">' + settled.map(r => {
+    const m = SRC_META[r.src];
+    return r.ok
+      ? '<span class="tag">' + m.name + ' · ' + (r.total || r.items.length) + ' 命中</span>'
+      : '<span class="tag err">' + m.name + ' · ' + esc(r.error) + '</span>';
+  }).join('') + '</div>';
+
+  let list = '';
+  if(!total){
+    list = '<div class="blank">没有检索到结果。可尝试放宽年限、去掉文献类型限定，或改用更宽的上位词。</div>';
+  } else {
+    list = '<div class="reslist">' + state.results.map((it, idx) => resRow(it, idx)).join('') + '</div>';
+  }
+
+  $('#searchOutBody').innerHTML = stat + srcs + list + (
+    total ? '<div class="row" style="margin-top:14px"><span class="sub" style="margin:0">勾选结果后可导出题录，或把命中量填入检索报告。</span>' +
+    '<div style="flex:1"></div><button class="btn sm" id="btnFillReport">命中量填入报告</button></div>' : ''
+  );
+
+  bindSearchEvents();
+}
+
+function resRow(it, idx){
+  const m = SRC_META[it.source];
+  const authors = (it.authors || []).slice(0, 3).join(', ') + ((it.authors || []).length > 3 ? ', 等' : '');
+  const bits = [];
+  if(it.journal) bits.push('<span class="jrn">' + esc(it.journal) + '</span>');
+  if(it.year) bits.push('<span>' + esc(it.year) + '</span>');
+  if(it.cited != null) bits.push('<span>被引 ' + it.cited + '</span>');
+  if(it.type) bits.push('<span class="tag dim">' + esc(String(it.type).slice(0, 40)) + '</span>');
+  if(it.oa) bits.push('<span class="tag">开放全文</span>');
+  if(it.merged) bits.push('<span class="tag dim">合并 ' + it.merged + ' 源</span>');
+
+  const acts = [];
+  if(it.doi) acts.push('<a class="btn sm" href="https://doi.org/' + esc(it.doi) + '" target="_blank" rel="noopener">DOI</a>');
+  if(it.pmid) acts.push('<a class="btn sm" href="https://pubmed.ncbi.nlm.nih.gov/' + esc(it.pmid) + '/" target="_blank" rel="noopener">PubMed</a>');
+  if(it.url && !it.url.includes('doi.org/' + (it.doi || 'zzz')) && it.source !== 'pubmed') acts.push('<a class="btn sm" href="' + esc(it.url) + '" target="_blank" rel="noopener">原文页</a>');
+  if(it.abstract) acts.push('<button class="btn sm" data-ab="' + idx + '">收起/展开摘要</button>');
+  else if(it.pmid) acts.push('<button class="btn sm" data-fetchab="' + idx + '">取摘要</button>');
+  acts.push('<button class="btn sm" data-cite="' + idx + '">复制题录</button>');
+
+  return '<div class="res">' +
+    '<div class="ck"><input type="checkbox" data-check="' + idx + '"' + (it.sel ? ' checked' : '') + '></div>' +
+    '<div>' +
+      '<div class="ttl">' + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' : '') + esc(it.title || '（无题名）') + (it.url ? '</a>' : '') + '</div>' +
+      '<div class="meta"><span class="src ' + m.cls + '">' + m.name + '</span>' + (authors ? '<span>' + esc(authors) + '</span>' : '') +
+        bits.join('') + '</div>' +
+      (it.abstract ? '<div class="ab" data-abbox="' + idx + '">' + esc(it.abstract) + '</div>' : '') +
+      '<div class="acts">' + acts.join('') + '</div>' +
+    '</div></div>';
+}
+
+let SEARCH_CLICK_BOUND = false;
+function bindSearchEvents(){
+  if(!SEARCH_CLICK_BOUND){
+  SEARCH_CLICK_BOUND = true;
+  $('#searchOutBody').addEventListener('click', async (e) => {
+    const check = e.target.closest('input[data-check]');
+    if(check){
+      const i = +check.dataset.check;
+      state.results[i].sel = check.checked;
+      if(check.checked) state.sel.add(i); else state.sel.delete(i);
+      return;
+    }
+    const t = e.target.closest('button, a');
+    if(!t) return;
+    if(t.id === 'btnSelAll'){
+      const all = state.results.every(r => r.sel);
+      state.results.forEach((r, i) => { r.sel = !all; if(!all) state.sel.add(i); else state.sel.delete(i); });
+      $$('input[data-check]').forEach(c => { c.checked = !all; });
+      toast(all ? '已取消全选' : '已全选当前结果');
+      return;
+    }
+    if(t.id === 'btnExp'){ exportSelected(); return; }
+    if(t.id === 'btnFillReport'){ fillReportFromSearch(); return; }
+    if(t.dataset.ab){
+      const i = +t.dataset.ab;
+      const el = $('[data-abbox="' + i + '"]');
+      if(el){ el.classList.toggle('open'); el.style.webkitLineClamp = el.classList.contains('open') ? 'unset' : '4'; }
+      return;
+    }
+    if(t.dataset.fetchab){
+      const i = +t.dataset.fetchab;
+      const it = state.results[i];
+      if(!it.pmid){ toast('该条无 PMID，无法取摘要'); return; }
+      t.textContent = '取摘要中…';
+      try{
+        const xml = await (await fetch('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=' + it.pmid + '&retmode=xml')).text();
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        const abs = Array.from(doc.getElementsByTagName('AbstractText'))
+          .map(n => (n.getAttribute('Label') ? n.getAttribute('Label') + '：' : '') + n.textContent).join(' ');
+        if(!abs){ toast('该条无结构化摘要'); t.textContent = '取摘要'; return; }
+        it.abstract = abs;
+        renderSearchResultRefresh();
+      }catch(err){ toast('摘要获取失败：' + err.message); t.textContent = '取摘要'; }
+      return;
+    }
+    if(t.dataset.cite){
+      const it = state.results[+t.dataset.cite];
+      copyText(gbtText([it], true));
+      return;
+    }
+  });
+  }
+  const sel = $('#sortSel');
+  if(sel) sel.addEventListener('change', () => {
+    const v = sel.value;
+    if(v === 'year') state.results.sort((a, b) => (b.year || '0').localeCompare(a.year || '0'));
+    if(v === 'cited') state.results.sort((a, b) => (b.cited || 0) - (a.cited || 0));
+    renderSearchResultRefresh();
+  });
+}
+
+function renderSearchResultRefresh(){
+  const wrap = $('#searchOutBody');
+  const list = wrap.querySelector('.reslist');
+  if(!list) return;
+  list.innerHTML = state.results.map((it, idx) => resRow(it, idx)).join('');
+}
+
+/* =====================================================================
+   题录格式化与导出
+   ===================================================================== */
+function gbtText(items, single){
+  return items.map((it, i) => {
+    const au = (it.authors || []).slice(0, 3).join(', ') + ((it.authors || []).length > 3 ? ', 等' : '');
+    const ty = it.source === 'ct' ? 'R' : 'J';
+    const jr = it.journal ? it.journal : '';
+    const vol = [it.volume, it.issue ? '(' + it.issue + ')' : '', it.pages ? ': ' + it.pages : ''].filter(Boolean).join('');
+    const doi = it.doi ? ' DOI: ' + it.doi + '.' : '';
+    return (single ? '' : '[' + (i + 1) + '] ') + (au ? au + '. ' : '') + (it.title || '') + '[' + ty + ']. ' +
+      (jr ? jr + ', ' : '') + (it.year || '') + (vol ? ', ' + vol : '') + '.' + doi;
+  }).join('\n');
+}
+function vancouverText(items){
+  return items.map((it, i) => {
+    const au = (it.authors || []).slice(0, 6).map(n => n.replace(/(.+)\s(.+)/, '$1 $2')).join(', ') + ((it.authors || []).length > 6 ? ', et al' : '');
+    const vol = [it.volume, it.issue ? '(' + it.issue + ')' : '', it.pages ? ':' + it.pages : ''].filter(Boolean).join('');
+    return (i + 1) + '. ' + (au ? au + '. ' : '') + (it.title || '').replace(/\.$/, '') + '. ' +
+      (it.journal ? it.journal + '. ' : '') + (it.year || '') + (vol ? ';' + vol : '') + '.' +
+      (it.doi ? ' doi:' + it.doi : '');
+  }).join('\n');
+}
+function apaText(items){
+  return items.map(it => {
+    const au = (it.authors || []).map(n => {
+      const p = n.trim().split(/\s+/);
+      return p.length > 1 ? p.slice(0, -1).join(' ') + ', ' + p[p.length - 1] : n;
+    }).slice(0, 20).join(', ');
+    const vol = [it.volume, it.issue ? '(' + it.issue + ')' : '', it.pages ? ', ' + it.pages : ''].filter(Boolean).join('');
+    return (au ? au + '. ' : '') + '(' + (it.year || 'n.d.') + '). ' + (it.title || '') + '. ' +
+      (it.journal ? it.journal + (vol ? ', ' + it.volume : '') : '') + '.' +
+      (it.doi ? ' https://doi.org/' + it.doi : '');
+  }).join('\n\n');
+}
+function risText(items){
+  return items.map(it => [
+    'TY  - ' + (it.source === 'ct' ? 'GEN' : 'JOUR'),
+    ...(it.authors || []).map(a => 'AU  - ' + a),
+    'TI  - ' + (it.title || ''),
+    'JO  - ' + (it.journal || ''),
+    'PY  - ' + (it.year || ''),
+    it.volume ? 'VL  - ' + it.volume : '',
+    it.issue ? 'IS  - ' + it.issue : '',
+    it.pages ? 'SP  - ' + it.pages : '',
+    it.doi ? 'DO  - ' + it.doi : '',
+    it.abstract ? 'AB  - ' + it.abstract : '',
+    it.url ? 'UR  - ' + it.url : '',
+    'ER  - '
+  ].filter(Boolean).join('\r\n')).join('\r\n\r\n');
+}
+function bibText(items){
+  return items.map((it, i) => {
+    const key = ((it.authors && it.authors[0]) || 'ref').split(/\s+/)[0].replace(/[^\w]/g, '') + (it.year || '') + i;
+    return '@article{' + key + ',\n  title   = {' + (it.title || '').replace(/\}/g, '') + '},\n' +
+      '  author  = {' + (it.authors || []).join(' and ') + '},\n' +
+      '  journal = {' + (it.journal || '') + '},\n' +
+      '  year    = {' + (it.year || '') + '},\n' +
+      (it.volume ? '  volume  = {' + it.volume + '},\n' : '') +
+      (it.doi ? '  doi     = {' + it.doi + '},\n' : '') +
+      '}';
+  }).join('\n\n');
+}
+function csvText(items){
+  const head = ['题名','作者','期刊','年份','卷','期','页码','DOI','PMID','来源','被引','链接'];
+  const rows = items.map(it => [it.title, (it.authors || []).join('; '), it.journal, it.year, it.volume || '', it.issue || '', it.pages || '', it.doi || '', it.pmid || '', SRC_META[it.source].name, it.cited == null ? '' : it.cited, it.url || '']);
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  return '\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
+}
+
+function exportSelected(){
+  const picked = state.results.filter(r => r.sel);
+  if(!picked.length){ toast('先勾选要导出的结果'); return; }
+  const mode = $('#expSel').value;
+  const stamp = new Date().toISOString().slice(0, 10);
+  const map = {
+    ris:  ['ris',  risText(picked),  'application/x-research-info-systems'],
+    bib:  ['bib',  bibText(picked),  'text/plain;charset=utf-8'],
+    csv:  ['csv',  csvText(picked),  'text/csv;charset=utf-8'],
+    gbt:  ['txt',  gbtText(picked),  'text/plain;charset=utf-8'],
+    vanc: ['txt',  vancouverText(picked), 'text/plain;charset=utf-8'],
+    apa:  ['txt',  apaText(picked),  'text/plain;charset=utf-8']
+  };
+  const [ext, body, mime] = map[mode];
+  download('题录_' + stamp + '.' + ext, body, mime);
+  toast('已导出 ' + picked.length + ' 条');
+}
+
+$('#btnSearch').addEventListener('click', doSearch);
+$('#qInput').addEventListener('keydown', e => { if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)) doSearch(); });
+$('#btnDemo').addEventListener('click', () => {
+  $('#qInput').value = '("metformin"[Mesh] OR metformin[tiab]) AND ("Diabetes Mellitus, Type 2"[Mesh] OR "type 2 diabetes"[tiab] OR T2DM[tiab])';
+  $('#fromYear').value = '2021';
+  toast('已填入示例检索式，点「开始检索」试试');
+});
+$$('.chk input[data-src]').forEach(i => {
+  i.addEventListener('change', () => i.closest('.chk').classList.toggle('on', i.checked));
+});
+$('#histBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-hist]');
+  if(!b) return;
+  const h = state.history[+b.dataset.hist];
+  if(!h) return;
+  $('#qInput').value = h.q;
+  goView('search');
+  toast('已填入检索式，可直接重跑');
+});
+</script>
+<script>
+/* =====================================================================
+   检索式构建器
+   ===================================================================== */
+const CONCEPTS = [
+  { key:'P', name:'P 人群 / 疾病', ph:'如：2型糖尿病 / type 2 diabetes / T2DM' },
+  { key:'I', name:'I 干预 / 暴露', ph:'如：二甲双胍 / metformin' },
+  { key:'C', name:'C 对照（可空）', ph:'如：安慰剂 / placebo / 磺脲类' },
+  { key:'O', name:'O 结局（可空）', ph:'如：HbA1c / 低血糖 / 肝损伤' }
+];
+const isAscii = (s) => /^[\x20-\x7E]+$/.test(s);
+const parseTerms = (s) => String(s || '').split(/[\n,，;；、]+/).map(x => x.trim()).filter(Boolean);
+
+function renderConcepts(){
+  $('#concepts').innerHTML = CONCEPTS.map((c, i) =>
+    '<div class="concept" data-key="' + c.key + '">' +
+      '<div class="ch"><span class="nm">' + c.name + '</span>' +
+        (i ? '<span class="op">AND</span>' : '<span class="op">起始</span>') +
+        '<button class="btn sm del" data-del="' + i + '">移除</button></div>' +
+      '<textarea class="field" rows="2" style="font-family:inherit" placeholder="' + c.ph + '">' + '</textarea>' +
+      '<div class="sub" style="margin:6px 0 0">每行一个同义词，组内自动 OR，组间自动 AND。</div>' +
+    '</div>'
+  ).join('');
+}
+
+function pmGroup(terms){
+  const mesh = $('#optMesh').checked, tiab = $('#optTiab').checked;
+  const parts = terms.map(t => {
+    const arr = [];
+    if(tiab) arr.push(isAscii(t) && t.includes(' ') ? '"' + t + '"[tiab]' : t + '[tiab]');
+    if(mesh && isAscii(t)) arr.push('"' + t + '"[mh]');
+    return arr.length ? (arr.length > 1 ? '(' + arr.join(' OR ') + ')' : arr[0]) : t;
+  });
+  return parts.length > 1 ? '(' + parts.join(' OR ') + ')' : parts[0];
+}
+
+function generateBuilder(){
+  const groups = [];
+  $$('.concept').forEach(c => {
+    const terms = parseTerms($('textarea', c).value);
+    if(terms.length) groups.push({ key: c.dataset.key, terms });
+  });
+  if(!groups.length){ toast('至少填一个概念组'); return; }
+  const f = { from: $('#qYearFrom').value.trim(), to: $('#qYearTo').value.trim() };
+
+  let pm = groups.map(g => pmGroup(g.terms)).join(' AND ');
+  if($('#optDp').checked && (f.from || f.to)) pm += ' AND ("' + (f.from || 1800) + '"[dp] : "' + (f.to || 3000) + '"[dp])';
+  if($('#optFrq').checked) pm += ' AND (randomized controlled trial[pt] OR systematic review[pt] OR meta-analysis[pt])';
+
+  const epmc = '(' + groups.map(g => g.terms.map(t => 'TITLE_ABS:"' + t + '"').join(' OR ')).join(') AND (') + ')' +
+    ((f.from || f.to) ? ' AND PUB_YEAR:[' + (f.from || 1900) + ' TO ' + (f.to || 2035) + ']' : '');
+
+  const cnParen = (ci) => '(' + groups.map(g => g.terms[0]).join(' AND ') + ')';
+  const cnki = groups.map(g => "SU=('" + g.terms.join("'+'") + "')").join(' AND ');
+  const wanfang = groups.map(g => '主题:(' + g.terms.map(t => '"' + t + '"').join(' OR ') + ')').join(' AND ');
+  const vip = groups.map(g => 'M=(' + g.terms.map(t => '"' + t + '"').join(' OR ') + ')').join(' AND ');
+  const simple = groups.map(g => (g.terms.length > 1 ? '(' + g.terms.map(t => '"' + t + '"').join(' OR ') + ')' : '"' + g.terms[0] + '"')).join(' AND ');
+
+  const outs = [
+    { name:'PubMed', badge:'可直接在站内检索', q: pm, go: true },
+    { name:'Europe PMC', badge:'可直接在站内检索', q: epmc },
+    { name:'中国知网 CNKI', badge:'专业检索式，粘贴到 CNKI 检索框', q: cnki },
+    { name:'万方数据', badge:'主题字段检索式', q: wanfang },
+    { name:'维普期刊', badge:'M= 字段检索式', q: vip },
+    { name:'通用布尔式', badge:'可用于百度学术 / 谷歌学术', q: simple }
+  ];
+
+  $('#buildOut').innerHTML = outs.map((o, i) =>
+    '<div class="outcard">' +
+      '<div class="oh"><strong>' + o.name + '</strong><span class="badge">' + o.badge + '</span>' +
+      '<div style="flex:1"></div>' +
+      '<button class="btn sm" data-cp="' + i + '">复制</button>' +
+      (o.go ? '<button class="btn sm primary" data-go="' + i + '">去检索</button>' : '') +
+    '</div>' +
+    '<div class="copyable">' + esc(o.q) + '</div>' +
+  '</div>'
+  ).join('');
+
+  state.builderOut = outs;
+  state.builderPm = pm;
+  $('#scoreBox').hidden = false;
+  renderScore(pm, '#scoreInner');
+}
+
+$('#btnAddConcept').addEventListener('click', () => {
+  CONCEPTS.push({ key: 'X' + CONCEPTS.length, name: '附加概念组', ph: '补充概念，如 老年 / elderly' });
+  renderConcepts();
+});
+$('#concepts').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-del]');
+  if(!b) return;
+  if($$('.concept').length <= 1){ toast('至少保留一个概念组'); return; }
+  $$('.concept')[+b.dataset.del].remove();
+});
+$('#btnGenAgain').addEventListener('click', generateBuilder);
+$('#btnSendToSearch').addEventListener('click', () => {
+  if(!state.builderPm){ toast('先点「重新生成」'); return; }
+  $('#qInput').value = state.builderPm;
+  goView('search');
+  toast('已填入检索台，可直接检索');
+});
+$('#buildOut').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if(!b || !state.builderOut) return;
+  if(b.dataset.cp != null){ copyText(state.builderOut[+b.dataset.cp].q); return; }
+  if(b.dataset.go != null){
+    $('#qInput').value = state.builderOut[+b.dataset.go].q;
+    goView('search');
+    doSearch();
+  }
+});
+
+/* 检索式自检 */
+function scoreQuery(q){
+  const s = String(q || '');
+  const items = [
+    { ok: /\bAND\b/.test(s), pass: '用 AND 连接了不同概念', fail: '缺少 AND：多个概念之间没做交集' },
+    { ok: /\bOR\b/.test(s), pass: '用 OR 做了同义词扩展', fail: '缺少 OR：没有纳入同义词/缩写/商品名' },
+    { ok: /\[(tiab|mh|ti|ab|tw|mesh)\]/i.test(s), pass: '使用了字段限定', fail: '缺少字段限定：建议加 [tiab] 或 [mh] 提高查准率' },
+    { ok: /"[^"]+"\s*\[/.test(s), pass: '多词短语用引号锁定', fail: '多词短语未加引号，会被自动拆词' },
+    { ok: /\[dp\]|PUB_YEAR|\b20\d\d\b/.test(s), pass: '设定了年代范围', fail: '未限定年代，结果会过泛' },
+    { ok: /\[pt\]|PUB_TYPE|文献类型/.test(s), pass: '限定了文献类型', fail: '未限定文献类型（RCT / 系统评价 / 综述）' },
+    { ok: /\*|\bexp\b|\[mh\]/i.test(s), pass: '使用了主题词或截词扩展', fail: '可考虑用 [mh] 主题词或 * 截词扩大召回' },
+    { ok: s.length >= 40 && s.length <= 600, pass: '长度适中，结构清晰', fail: s.length < 40 ? '检索式过短，可能漏检' : '检索式过长，可合并同义词精简' }
+  ];
+  const pass = items.filter(i => i.ok).length;
+  return { score: Math.round(pass / items.length * 100), items, pass, total: items.length };
+}
+function renderScore(q, sel, el){
+  const r = scoreQuery(q);
+  el = el || $(sel);
+  if(!el) return;
+  el.innerHTML =
+    '<div class="sc-top"><span class="num">' + r.score + '</span><span style="font-size:12.5px;color:var(--ink3)">分 · 通过 ' + r.pass + '/' + r.total + ' 项检查</span></div>' +
+    '<ul>' + r.items.map(i =>
+      '<li class="' + (i.ok ? 'pass' : 'fail') + '"><span class="mk">' + (i.ok ? '✓' : '✕') + '</span><span>' + (i.ok ? i.pass : i.fail) + '</span></li>'
+    ).join('') + '</ul>';
+}
+/* =====================================================================
+   中文库直达
+   ===================================================================== */
+function cnConcepts(){
+  const raw = $('#cnKw').value.trim();
+  if(!raw) return [];
+  return raw.split(/[\s，,]+/).filter(Boolean)
+    .map(c => c.split('+').map(s => s.trim()).filter(Boolean))
+    .filter(g => g.length);
+}
+function cnRender(){
+  const g = cnConcepts();
+  if(!g.length){ toast('先填中文关键词，多个概念用空格分隔'); return; }
+  const cnki = g.map(x => "SU=('" + x.join("'+'") + "')").join(' AND ');
+  const wf   = g.map(x => '主题:(' + x.map(t => '"' + t + '"').join(' OR ') + ')').join(' AND ');
+  const vip  = g.map(x => 'M=(' + x.map(t => '"' + t + '"').join(' OR ') + ')').join(' AND ');
+  const cmci = g.map(x => (x.length > 1 ? '(' + x.join(' OR ') + ')' : x[0])).join(' AND ');
+  const first = g[0].join(' ');
+
+  const cards = [
+    { name:'中国知网 CNKI', tag:'需订阅', note:'中文期刊、学位论文、会议论文全文库。全文需校园网或机构账号。',
+      q: cnki, href: 'https://kns.cnki.net/kns8s/defaultresult/index?kw=' + enc(first) + '&korder=SU',
+      tip: 'CNKI 新版检索页对 URL 参数支持不稳定，未自动带词时直接粘贴下方专业检索式。' },
+    { name:'万方数据', tag:'需订阅', note:'期刊、学位论文、会议论文、标准与科技成果。',
+      q: wf, href: 'https://s.wanfangdata.com.cn/paper?q=' + enc(wf), tip: '' },
+    { name:'维普期刊', tag:'需订阅', note:'中文科技期刊全文库，药学与化学类覆盖较好。',
+      q: vip, href: 'https://qikan.cqvip.com/Qikan/Search/Index?key=' + enc(first),
+      tip: '维普检索页以 POST 提交，跳转后把下方检索式粘进「高级检索」即可。' },
+    { name:'SinoMed', tag:'题录免费', note:'中国生物医学文献服务系统，医学主题词标引规范，适合做中文主题检索。',
+      q: cmci, href: 'https://www.sinomed.ac.cn/', tip: 'SinoMed 需登录后使用高级检索，检索式可直接粘贴。' },
+    { name:'ChiCTR 临床试验注册', tag:'免费', note:'查国内在研与已完成的临床试验，做临床问题检索的重要补充。',
+      q: cmci, href: 'https://www.chictr.org.cn/', tip: '' },
+    { name:'国家药监局数据查询', tag:'免费', note:'查药品注册信息、批准文号、国产与进口药品，属监管类一手数据。',
+      q: cmci, href: 'https://www.nmpa.gov.cn/datasearch/home-index.html', tip: '' }
+  ];
+
+  $('#cnOut').innerHTML =
+    '<div class="card pad" style="margin-bottom:16px"><b style="font-size:13.5px">' + g.length + ' 个概念组成检索：</b>' +
+    '<div class="copyable" style="margin-top:8px">' + esc(g.map(x => x.length > 1 ? '(' + x.join(' OR ') + ')' : x[0]).join(' AND ')) + '</div></div>' +
+    '<div class="grid2">' + cards.map((c, i) =>
+      '<div class="cncard"><div class="h"><strong>' + c.name + '</strong><span class="tag ' + (c.tag === '免费' || c.tag === '题录免费' ? '' : 'warn') + '">' + c.tag + '</span></div>' +
+      '<p>' + c.note + '</p>' +
+      '<div class="copyable" style="margin-bottom:10px">' + esc(c.q) + '</div>' +
+      (c.tip ? '<div class="sub" style="margin:0 0 8px">' + c.tip + '</div>' : '') +
+      '<div class="acts"><a class="btn sm primary" href="' + c.href + '" target="_blank" rel="noopener">打开检索页</a>' +
+      '<button class="btn sm" data-cncp="' + i + '">复制检索式</button></div></div>'
+    ).join('') + '</div>';
+
+  state.cnCards = cards;
+}
+$('#btnCnGen').addEventListener('click', cnRender);
+$('#cnKw').addEventListener('keydown', e => { if(e.key === 'Enter') cnRender(); });
+$('#cnOut').addEventListener('click', e => {
+  const b = e.target.closest('[data-cncp]');
+  if(!b || !state.cnCards) return;
+  copyText(state.cnCards[+b.dataset.cncp].q);
+});
+
+/* =====================================================================
+   主题词 MeSH
+   ===================================================================== */
+async function doMesh(){
+  const q = $('#meshKw').value.trim();
+  if(!q){ toast('请输入英文概念'); return; }
+  showMask('查询 MeSH 词表…');
+  let list = [];
+  try{
+    list = await jget('https://id.nlm.nih.gov/mesh/lookup/descriptor?label=' + enc(q) + '&match=contains&limit=20');
+    if(!Array.isArray(list) || !list.length){
+      list = await jget('https://id.nlm.nih.gov/mesh/lookup/descriptor?label=' + enc(q) + '&match=startsWith&limit=20');
+    }
+  }catch(e){
+    hideMask();
+    $('#meshOut').innerHTML = '<div class="card"><div class="blank">查询失败：' + esc(e.message) + '。可稍后重试，或直接打开 MeSH Browser。</div></div>';
+    return;
+  }
+  hideMask();
+  if(!Array.isArray(list) || !list.length){
+    $('#meshOut').innerHTML = '<div class="card"><div class="blank">没有匹配的主题词。试试更上位或更规范的说法，如把 “liver toxicity” 换成 “Chemical and Drug Induced Liver Injury”。</div></div>';
+    return;
+  }
+  $('#meshOut').innerHTML =
+    '<div class="card pad"><h3 style="font-size:14px;margin-bottom:12px">命中 ' + list.length + ' 个主题词</h3>' +
+    list.map((d, i) => {
+      const id = String(d.resource || '').split('/').pop();
+      const label = d.label || '';
+      return '<div class="hitem" style="align-items:flex-start">' +
+        '<div style="flex:1"><strong style="font-size:13.5px">' + esc(label) + '</strong>' +
+        '<span class="tag dim" style="margin-left:8px">' + esc(id) + '</span>' +
+        '<div class="copyable" style="margin-top:6px;padding:8px 10px">"' + esc(label) + '"[MeSH Terms]</div></div>' +
+        '<div style="display:flex;flex-direction:column;gap:6px">' +
+        '<button class="btn sm" data-mcp="' + i + '">复制片段</button>' +
+        '<a class="btn sm" href="https://meshb.nlm.nih.gov/record/ui?ui=' + enc(id) + '" target="_blank" rel="noopener">词表详情</a>' +
+        '<a class="btn sm" href="https://pubmed.ncbi.nlm.nih.gov/?term=' + enc('"' + label + '"[MeSH Terms]') + '" target="_blank" rel="noopener">PubMed</a>' +
+        '</div></div>';
+    }).join('') + '</div>';
+  state.meshList = list.map(d => (d.label || '') + '"[MeSH Terms]');
+}
+$('#btnMesh').addEventListener('click', doMesh);
+$('#meshKw').addEventListener('keydown', e => { if(e.key === 'Enter') doMesh(); });
+$('#meshOut').addEventListener('click', e => {
+  const b = e.target.closest('[data-mcp]');
+  if(!b || !state.meshList) return;
+  copyText('"' + state.meshList[+b.dataset.mcp]);
+});
+/* =====================================================================
+   实操练习
+   ===================================================================== */
+const DRILLS = [
+  { t:'二甲双胍治疗 2 型糖尿病的随机对照试验（近五年）', lv:'基础',
+    task:'要求：英文库检索，年限 2021 年至今，文献类型限定随机对照试验。',
+    pm:'("metformin"[Mesh] OR metformin[tiab]) AND ("Diabetes Mellitus, Type 2"[Mesh] OR "type 2 diabetes"[tiab] OR T2DM[tiab]) AND randomized controlled trial[pt] AND ("2021"[dp] : "3000"[dp])',
+    cn:"SU=('二甲双胍'+'格华止') AND SU=('2型糖尿病'+'T2DM')",
+    pts:['主体概念用主题词 [mh] 加自由词 [tiab] 双保险', '糖尿病用 MeSH 规范词 Diabetes Mellitus, Type 2', '文献类型用 [pt] 限定，比在题目里写 randomized 更准'],
+    traps:['只写 metformin 和 diabetes，未做同义词扩展', '把 T2DM 当主题词，实际它只是缩写，必须配 [tiab]'] },
+
+  { t:'他汀类药物与药物性肝损伤的相关性研究', lv:'进阶',
+    task:'要求：检索观察性研究与综述，年限 2015 年至今。',
+    pm:'("Hydroxymethylglutaryl-CoA Reductase Inhibitors"[Mesh] OR statin*[tiab]) AND ("Chemical and Drug Induced Liver Injury"[Mesh] OR hepatotoxic*[tiab] OR "liver injury"[tiab]) AND ("2015"[dp] : "3000"[dp])',
+    cn:"SU=('他汀'+'阿托伐他汀'+'辛伐他汀') AND SU=('肝损伤'+'药物性肝损伤'+'肝功能异常')",
+    pts:['“他汀”在英文里是类概念，用截词 statin* 一次覆盖所有具体药名', '肝损伤务必用 MeSH 规范词 Chemical and Drug Induced Liver Injury', '观察性研究可用 [tiab] 加 cohort / observational 提高查准'],
+    traps:['只搜 liver injury，漏掉 hepatotoxicity 这一常用表述', '把具体药名（atorvastatin）当唯一检索词，召回极低'] },
+
+  { t:'PD-1 / PD-L1 抑制剂免疫相关不良反应的管理', lv:'进阶',
+    task:'要求：以指南、共识、综述为主，近五年。',
+    pm:'("Immune Checkpoint Inhibitors"[Mesh] OR "PD-1"[tiab] OR "PD-L1"[tiab] OR "programmed cell death 1"[tiab]) AND ("immune-related adverse event*"[tiab] OR irAE[tiab] OR "Drug-Related Side Effects and Adverse Reactions"[Mesh]) AND (guideline[pt] OR review[pt]) AND ("2020"[dp] : "3000"[dp])',
+    cn:"SU=('PD-1'+'PD-L1'+'免疫检查点抑制剂') AND SU=('免疫相关不良反应'+'irAE'+'不良反应管理')",
+    pts:['PD-1 含连字符，PubMed 会自动拆词，加引号更稳', 'irAE 是领域高频缩写，必须做同义词纳入', '管理类文献优先限定 guideline / review'],
+    traps:['只检索 immune-related adverse events 全称，漏掉 irAE 缩写', '未限定文献类型，混入大量个案报道'] },
+
+  { t:'中药注射剂的安全性评价（中文文献）', lv:'基础',
+    task:'要求：中文库检索，近五年核心期刊，关注不良反应与药物警戒。',
+    pm:'("Drugs, Chinese Herbal"[Mesh] OR "traditional Chinese medicine injection*"[tiab]) AND (inject*[tiab]) AND ("Drug-Related Side Effects and Adverse Reactions"[Mesh] OR adverse reaction*[tiab] OR pharmacovigilance[tiab])',
+    cn:"SU=('中药注射剂'+'注射用中药'+'中药注射液') AND SU=('安全性'+'不良反应'+'药物警戒'+'过敏反应') AND YE BETWEEN('2021','2026')",
+    pts:['中文库善用专业检索 SU= 字段，概念组内用 + 连接', '同义词要覆盖“注射液 / 注射剂”两种写法', '安全性检索必须纳入“药物警戒”“过敏反应”等上位与下位表达'],
+    traps:['只用一个词“中药注射剂”，漏掉“中药注射液”', '把“安全性”当唯一结局词，漏掉不良反应/过敏'] },
+
+  { t:'儿童超说明书用药的现状与风险', lv:'进阶',
+    task:'要求：中英文均可，近五年，优先指南与系统评价。',
+    pm:'("off-label use"[Mesh] OR "off-label"[tiab] OR "unlicensed"[tiab]) AND ("Child"[Mesh] OR child*[tiab] OR pediatric*[tiab] OR paediatric*[tiab]) AND ("2019"[dp] : "3000"[dp])',
+    cn:"SU=('儿童'+'儿科'+'患儿') AND SU=('超说明书用药'+'未注册用法'+'说明书外用药')",
+    pts:['off-label 含连字符，加引号可锁定短语', '儿童概念要同时用 [mh] Child 与 pediatric/paediatric 两种拼写', '中文“超说明书用药”有多种同义说法，需并列'],
+    traps:['只写 children，忽略 paediatric 英式拼写', '把 off-label 当主题词，MeSH 里对应的是 Off-Label Use'] },
+
+  { t:'全球抗菌药物耐药形势（系统评价 / Meta 分析）', lv:'进阶',
+    task:'要求：限定系统评价或 Meta 分析，近五年。',
+    pm:'("Drug Resistance, Microbial"[Mesh] OR "antimicrobial resistance"[tiab] OR "antibiotic resistance"[tiab] OR AMR[tiab]) AND (systematic review[pt] OR meta-analysis[pt]) AND ("2019"[dp] : "3000"[dp])',
+    cn:"SU=('抗菌药物耐药'+'抗生素耐药'+'细菌耐药') AND SU=('系统评价'+'Meta分析'+'荟萃分析')",
+    pts:['耐药有 antimicrobial / antibiotic 两种常用表述，需 OR 并列', '系统评价与 Meta 分析在 PubMed 是两个独立 [pt]，要一起写', '中文“Meta分析”与“荟萃分析”同义'],
+    traps:['只写 drug resistance，会混入肿瘤耐药文献', '只限定 systematic review，漏掉纯 Meta 分析'] },
+
+  { t:'华法林与食物、药物的相互作用及 INR 监测', lv:'基础',
+    task:'要求：检索相互作用研究，年限不限但优先近十年。',
+    pm:'("Warfarin"[Mesh] OR warfarin[tiab]) AND ("Drug Interactions"[Mesh] OR "Food-Drug Interactions"[Mesh] OR interaction*[tiab]) AND ("International Normalized Ratio"[Mesh] OR INR[tiab])',
+    cn:"SU=('华法林') AND SU=('药物相互作用'+'食物相互作用'+'配伍') AND SU=('INR'+'国际标准化比值')",
+    pts:['INR 是缩写，必须与全称 International Normalized Ratio 并列', '食物相互作用有独立 MeSH：Food-Drug Interactions', '相互作用一词建议用截词 interaction* 覆盖 interaction/interactions'],
+    traps:['只检索 drug interaction，漏掉 food-drug interaction', '把 INR 当主题词，实际无对应 MeSH'] },
+
+  { t:'GLP-1 受体激动剂的成本效果分析', lv:'高阶',
+    task:'要求：药物经济学类文献，近五年。',
+    pm:'("Cost-Benefit Analysis"[Mesh] OR "cost-effectiveness"[tiab] OR "cost-utility"[tiab] OR "economic evaluation"[tiab]) AND ("Glucagon-Like Peptide-1 Receptor"[Mesh] OR "GLP-1"[tiab] OR semaglutide[tiab] OR liraglutide[tiab]) AND ("2019"[dp] : "3000"[dp])',
+    cn:"SU=('GLP-1'+'胰高血糖素样肽-1'+'司美格鲁肽'+'利拉鲁肽') AND SU=('成本效果'+'药物经济学'+'成本效用')",
+    pts:['药物经济学核心 MeSH 是 Cost-Benefit Analysis', '经济评价还有 cost-utility / economic evaluation 等同义说法', '具体药物名（司美格鲁肽）与类概念要同时纳入，兼顾查全与查准'],
+    traps:['只搜 cost-effectiveness，漏掉 cost-utility 与 cost-minimization', '只写 GLP-1，漏掉具体药名导致漏检'] },
+
+  { t:'阿司匹林用于心血管疾病一级预防的争议', lv:'高阶',
+    task:'要求：限定 Meta 分析或系统评价，近五年，关注出血风险权衡。',
+    pm:'("Aspirin"[Mesh] OR aspirin[tiab]) AND ("Primary Prevention"[Mesh] OR "primary prevention"[tiab]) AND ("Hemorrhage"[Mesh] OR bleeding[tiab] OR "gastrointestinal hemorrhage"[tiab]) AND (meta-analysis[pt] OR systematic review[pt]) AND ("2019"[dp] : "3000"[dp])',
+    cn:"SU=('阿司匹林'+'乙酰水杨酸') AND SU=('一级预防'+'primary prevention') AND SU=('出血'+'消化道出血')",
+    pts:['一级预防是固定短语，MeSH 与自由词都要用', '争议类问题要把“风险面”（出血）也纳入检索式，否则证据失衡', '限定 Meta / 系统评价可快速拿到高层级证据'],
+    traps:['只搜 aspirin primary prevention，漏掉出血这一核心结局', '把一级预防拆成 primary AND prevention，导致语义漂移'] }
+];
+
+let drillAnswers = {};
+try{ drillAnswers = JSON.parse(localStorage.getItem('plt_drills') || '{}'); }catch(e){ drillAnswers = {}; }
+
+function renderDrills(){
+  $('#drillList').innerHTML = DRILLS.map((d, i) =>
+    '<div class="drill" data-i="' + i + '">' +
+      '<div class="dh"><span class="no">' + (i + 1) + '</span><strong>' + esc(d.t) + '</strong>' +
+      '<span class="lv">' + d.lv + '</span><span class="tag dim" data-st>未作答</span></div>' +
+      '<div class="db">' +
+        '<div class="task">' + esc(d.task) + '</div>' +
+        '<label class="label">你的检索式</label>' +
+        '<textarea class="field mono" rows="3" data-ans>' + esc(drillAnswers[i] || '') + '</textarea>' +
+        '<div class="row" style="margin-top:10px">' +
+          '<button class="btn sm primary" data-do="score">自检评分</button>' +
+          '<button class="btn sm" data-do="ref">看参考答案</button>' +
+        '</div>' +
+        '<div class="score" data-scbox hidden></div>' +
+        '<div data-refbox hidden style="margin-top:12px">' +
+          '<div class="label">参考检索式 · PubMed</div>' +
+          '<div class="copyable">' + esc(d.pm) + '</div>' +
+          '<div class="label" style="margin-top:10px">参考检索式 · 中文库</div>' +
+          '<div class="copyable">' + esc(d.cn) + '</div>' +
+          '<div class="label" style="margin-top:10px">得分要点</div>' +
+          '<ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--ink2)">' + d.pts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
+          '<div class="label" style="margin-top:10px">常见错误</div>' +
+          '<ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--danger)">' + d.traps.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+  $$('.drill').forEach(card => {
+    const i = card.dataset.i;
+    if(drillAnswers[i]) card.querySelector('[data-st]').textContent = '已作答';
+    card.querySelector('[data-ans]').addEventListener('input', (e) => {
+      drillAnswers[i] = e.target.value;
+      card.querySelector('[data-st]').textContent = e.target.value.trim() ? '已作答' : '未作答';
+      try{ localStorage.setItem('plt_drills', JSON.stringify(drillAnswers)); }catch(err){}
+    });
+  });
+}
+$('#drillList').addEventListener('click', (e) => {
+  const head = e.target.closest('.dh');
+  if(head){ head.closest('.drill').classList.toggle('open'); return; }
+  const btn = e.target.closest('[data-do]');
+  if(!btn) return;
+  const card = btn.closest('.drill');
+  const i = card.dataset.i;
+  const q = card.querySelector('[data-ans]').value.trim();
+  const scbox = card.querySelector('[data-scbox]');
+  const refbox = card.querySelector('[data-refbox]');
+  if(btn.dataset.do === 'score'){
+    if(!q){ toast('先写下你的检索式'); return; }
+    scbox.hidden = false;
+    renderScore(q, '[data-scbox]', scbox);
+    scbox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    refbox.hidden = !refbox.hidden;
+    btn.textContent = refbox.hidden ? '看参考答案' : '收起答案';
+  }
+});
+$('#btnResetDrill').addEventListener('click', () => {
+  drillAnswers = {};
+  localStorage.removeItem('plt_drills');
+  renderDrills();
+  toast('已清空作答');
+});
+/* =====================================================================
+   检索报告
+   ===================================================================== */
+function val(id){ const el = $('#' + id); return el ? el.value.trim() : ''; }
+function lines(id){
+  return val(id).split('\n').map(s => s.replace(/^[\s\-·]*/, '').trim()).filter(Boolean);
+}
+function fillReportFromSearch(){
+  if(!state.lastQuery){ toast('还没有检索记录，先去检索台跑一次'); return; }
+  $('#rpDb').value = state.lastSources.join('、');
+  const qs = (state.lastTerms || []).filter(t => t.term)
+    .map(t => SRC_META[t.src].name + '：' + t.term).join('\n');
+  $('#rpQuery').value = qs || ('PubMed：' + state.lastQuery);
+  $('#rpYears').value = [$('#fromYear').value.trim(), $('#toYear').value.trim() || '至今'].filter(Boolean).join('—');
+  const total = Object.values(state.lastCounts).reduce((a, b) => a + (typeof b === 'number' ? b : 0), 0);
+  $('#rpTotal').value = total || state.results.length;
+  $('#rpDedup').value = state.results.length;
+  if(!$('#rpDate').value) $('#rpDate').value = new Date().toISOString().slice(0, 10);
+  toast('已按上次检索填充，可再手动修正');
+}
+
+function buildReport(){
+  const d = val('rpDate') || new Date().toISOString().slice(0, 10);
+  const topic = val('rpTopic') || '（未填写检索题目）';
+  const L = [];
+  L.push('# 医药文献检索报告', '');
+  L.push('> 检索日期：' + d + '　·　生成工具：药文检 · 医药文献检索实操台', '');
+  L.push('## 一、基本信息', '');
+  L.push('| 项目 | 内容 |', '| --- | --- |');
+  L.push('| 姓名 | ' + (val('rpName') || '__') + ' |');
+  L.push('| 学号 / 班级 | ' + (val('rpNo') || '__') + ' |');
+  L.push('| 课程 | ' + (val('rpCourse') || '__') + ' |');
+  L.push('| 检索日期 | ' + d + ' |', '');
+  L.push('## 二、检索题目', '', topic, '');
+  L.push('## 三、检索目的与信息需求', '', (val('rpPurpose') || '（说明本次检索要解决什么问题、服务于哪项作业或研究）'), '');
+  L.push('## 四、检索策略（PICO 拆解）', '');
+  L.push('| 要素 | 内容 |', '| --- | --- |');
+  L.push('| P（人群 / 疾病） | ' + (val('rpP') || '__') + ' |');
+  L.push('| I（干预 / 暴露） | ' + (val('rpI') || '__') + ' |');
+  L.push('| C（对照） | ' + (val('rpC') || '—') + ' |');
+  L.push('| O（结局） | ' + (val('rpO') || '__') + ' |', '');
+  L.push('## 五、检索工具与检索式', '', '| 数据库 | 检索式 |', '| --- | --- |');
+  const qs = val('rpQuery') ? val('rpQuery').split('\n').filter(Boolean) : [];
+  if(qs.length){
+    qs.forEach(line => {
+      const idx = line.search(/[：:]/);
+      const dbName = idx > 0 ? line.slice(0, idx) : '检索式';
+      const body = idx > 0 ? line.slice(idx + 1) : line;
+      L.push('| ' + dbName.trim() + ' | `' + body.trim().replace(/\|/g, '\\|') + '` |');
+    });
+  } else {
+    L.push('| ' + (val('rpDb') || '__') + ' | `__` |');
+  }
+  L.push('', '## 六、检索限定条件与命中量', '');
+  L.push('- 检索年限：' + (val('rpYears') || '__'));
+  L.push('- 语种与文献类型：按作业要求限定（详见各库检索式中的字段限定）');
+  const n = (id) => val(id) || '__';
+  L.push('- 初检命中：' + n('rpTotal') + ' 篇；去重后：' + n('rpDedup') + ' 篇；题录初筛后：' + n('rpScreen') + ' 篇；最终纳入：' + n('rpInclude') + ' 篇');
+  L.push('', '## 七、文献筛选流程', '');
+  const t = val('rpTotal'), dd = val('rpDedup'), sc = val('rpScreen'), inc = val('rpInclude');
+  if(t || dd || sc || inc){
+    L.push('1. 各库初检共得 **' + (t || '__') + '** 篇记录；');
+    L.push('2. 剔除重复记录后剩 **' + (dd || '__') + '** 篇（去重剔除 ' + ((t && dd) ? (Number(t) - Number(dd)) : '__') + ' 篇）；');
+    L.push('3. 阅读题名与摘要初筛后保留 **' + (sc || '__') + '** 篇；');
+    L.push('4. 获取全文复筛后最终纳入 **' + (inc || '__') + '** 篇。');
+  } else {
+    L.push('初检 __ 篇 → 去重后 __ 篇 → 题录初筛 __ 篇 → 全文复筛 __ 篇 → 最终纳入 __ 篇。');
+  }
+  L.push('', '## 八、纳入与排除标准', '', '### 纳入标准', '');
+  const inc1 = lines('rpIncl');
+  if(inc1.length) inc1.forEach((s, i) => L.push((i + 1) + '. ' + s));
+  else L.push('1. 与检索题目直接相关的研究；', '2. 可获取全文；', '3. 研究设计符合作业要求。');
+  L.push('', '### 排除标准', '');
+  const exc1 = lines('rpExcl');
+  if(exc1.length) exc1.forEach((s, i) => L.push((i + 1) + '. ' + s));
+  else L.push('1. 动物实验与综述性重复文献；', '2. 无法获取全文；', '3. 研究对象或干预措施与题目不符。');
+  L.push('', '## 九、检索结论与反思', '');
+  L.push('- 本次检索共覆盖 ' + (state.lastSources.length || 0) + ' 个数据库，核心概念已用主题词与自由词组合表达；');
+  L.push('- 检索式自检得分见练习页，主要不足为 __（如实填写，如：同义词覆盖不全、未限定文献类型）；');
+  L.push('- 后续可补充的手段：引文追溯（前向 / 后向）、灰色文献检索、手工检索核心期刊。');
+  L.push('', '## 十、参考文献（GB/T 7714）', '');
+  const refs = state.results.filter(r => r.sel);
+  const pool = refs.length ? refs : state.results.slice(0, 10);
+  if(pool.length){
+    L.push(gbtText(pool));
+    if(!refs.length) L.push('', '> 注：以上为本站检索结果中前 10 条题录，未勾选指定文献，请在检索台勾选后重新生成。');
+  } else {
+    L.push('__（在检索台勾选文献后重新生成，可自动格式化为 GB/T 7714 题录）__');
+  }
+  return L.join('\n');
+}
+
+$('#btnReport').addEventListener('click', () => {
+  const md = buildReport();
+  $('#reportOut').textContent = md;
+  $('#reportOut').dataset.md = md;
+  toast('报告已生成');
+});
+$('#btnRepAuto').addEventListener('click', fillReportFromSearch);
+$('#btnRepCopy').addEventListener('click', () => {
+  const md = $('#reportOut').dataset.md;
+  if(!md){ toast('先生成报告'); return; }
+  copyText(md);
+});
+$('#btnRepDl').addEventListener('click', () => {
+  const md = $('#reportOut').dataset.md;
+  if(!md){ toast('先生成报告'); return; }
+  const stamp = (val('rpDate') || new Date().toISOString().slice(0, 10));
+  download('检索报告_' + stamp + '.md', md, 'text/markdown;charset=utf-8');
+  toast('已下载 Markdown 报告');
+});
+
+/* =====================================================================
+   初始化
+   ===================================================================== */
+function init(){
+  const today = new Date();
+  $('#rpDate').value = today.toISOString().slice(0, 10);
+  renderConcepts();
+  renderDrills();
+  renderHistory();
+  $('#drillStat').textContent = '共 ' + DRILLS.length + ' 题';
+  const h = location.hash.slice(1);
+  goView((h && $('#v-' + h)) ? h : 'search');
+}
+init();
+</script>
+</body>
+</html>
